@@ -1,0 +1,23 @@
+
+/* Force ALL text in the main container to dark blue */
+.container {
+    color: #0c2b4e !important;  /* Your dark blue */
+}
+
+/* Ensure headings and everything inside inherit/force the color */
+.container h1, .container h2, .container h3, .container h4, .container h5, .container h6,
+.container p, .container li, .container .card-title, .container .card-text {
+    color: #0c2b4e !important;
+}
+
+/* Keep the subtle green tint on the skills sidebar */
+.col-lg-4 {
+    background-color: #d4edda;  /* Light mint green */
+    padding: 20px;
+    border-radius: 10px;
+}
+
+/* Rounded corners on cards */
+.card {
+    border-radius: 10px;
+}

@@ -1,0 +1,58 @@
+/* Reagan Sumrall
+sec 001
+12/17/2025 */
+body {
+    background-color: #ecd3ba;  /* cream background */
+    font-family: 'Georgia', serif;
+    color: #B97475;  /* Soft rose mauve text */
+    margin: 40px;
+    line-height: 1.8;
+    font-size: 1.1em;
+}
+
+h1 {
+    color: #E89375;  /* peach pink heading */
+    text-align: center;
+    font-size: 3em;
+    margin-bottom: 20px;
+}
+
+p {
+    color: #475771;  /* Dusty blue paragraphs */
+    max-width: 800px;
+    margin: 20px auto;
+}
+
+a {
+    color: #E89375;  /* Peach pink links */
+    font-weight: bold;
+}
+
+a:hover {
+    color: #5E6746;  /* Sage green on hover */
+}
+
+/* divs */
+
+.intro-div {
+    background-color: rgba(233, 147, 117, 0.2);
+    border-radius: 15px;
+    padding: 10px;
+}
+
+.list-div {
+    background-color: rgba(185, 116, 117, 0.2);  /* Light rose tint */
+    padding: 30px;
+    border-radius: 15px;
+    margin: 40px auto;
+    max-width: 900px;
+}
+
+.media-div {
+    background-color: rgba(71, 87, 113, 0.1);  /* Very light dusty blue */
+    padding: 30px;
+    border-radius: 15px;
+    margin: 40px auto;
+    max-width: 900px;
+    text-align: center;
+}

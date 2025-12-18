@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field Goal Challenge</title>
+    <style>
+        body {
+            background-color: #ecd3ba;
+            font-family: Georgia, serif;
+            color: #475771;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #E89375;
+            font-size: 2.8em;
+        }
+        #instructions {
+            font-size: 1.2em;
+            margin: 30px;
+            color: #B97475;
+        }
+        #game {
+            margin: 40px auto;
+            max-width: 800px;
+        }
+        #field {
+            position: relative;
+            height: 400px;
+            /* Dusty blue endzone at top, green field at bottom */
+            background: linear-gradient(to bottom, #475771 0%, #475771 35%, #5E6746 35%, #5E6746 100%);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        /* Gridiron */
+        .yard-line {
+            position: absolute;
+            height: 4px;
+            background: white;
+            left: 10%;
+            right: 10%;
+            opacity: 0.8;
+        }
+        .yard-line:nth-child(1) { top: 45%; }
+        .yard-line:nth-child(2) { top: 60%; }
+        .yard-line:nth-child(3) { top: 75%; }
+        .hash {
+            position: absolute;
+            width: 6px;
+            height: 30px;
+            background: white;
+            opacity: 0.7;
+        }
+        .hash-left { left: 30%; }
+        .hash-right { left: 70%; }
+        .hash:nth-child(4), .hash:nth-child(5) { top: 45%; }
+        .hash:nth-child(6), .hash:nth-child(7) { top: 60%; }
+        .hash:nth-child(8), .hash:nth-child(9) { top: 75%; }
+        /* Goalposts at back of endzone (top) */
+        #goalposts {
+            position: absolute;
+            top: 20px; /* Back of blue endzone */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 150px;
+            z-index: 5;
+        }
+        #goalposts::before, #goalposts::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            background: white;
+            top: 0;
+        }
+        #goalposts::before { left: 20px; height: 120px; }
+        #goalposts::after { right: 20px; height: 120px; }
+        #crossbar {
+            position: absolute;
+            top: 120px;
+            left: 20px;
+            right: 20px;
+            height: 10px;
+            background: white;
+        }
+        #football {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 50px;
+            transition: all 1.8s cubic-bezier(0.2, 0.8, 0.4, 1);
+            z-index: 10;
+        }
+        button {
+            background: #E89375;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            margin: 20px;
+            opacity: 0.8;
+        }
+        button:hover { background: #B97475; opacity: 1; }
+        button:disabled { opacity: 0.4; cursor: not-allowed; }
+        #score, #distance {
+            font-size: 1.5em;
+            margin: 20px;
+            color: #5E6746;
+        }
+        #message {
+            font-size: 2em;
+            margin: 20px;
+            height: 60px;
+        }
+        a {
+            color: #E89375;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Field Goal Challenge</h1>
+    <p id="instructions">Press the <strong>SPACEBAR</strong> to kick! Make it through the uprights.</p>
+    
+    <div id="game">
+        <div id="field">
+            <div class="yard-line"></div>
+            <div class="yard-line"></div>
+            <div class="yard-line"></div>
+            <div class="hash hash-left"></div>
+            <div class="hash hash-right"></div>
+            <div class="hash hash-left"></div>
+            <div class="hash hash-right"></div>
+            <div class="hash hash-left"></div>
+            <div class="hash hash-right"></div>
+            
+            <div id="goalposts"><div id="crossbar"></div></div>
+            <div id="football">🏈</div>
+        </div>
+        
+        <div id="distance">Current Distance: 20 yards</div>
+        <div id="score">Longest Make: 0 yards</div>
+        <div id="message"></div>
+        
+        <button id="kickBtn" disabled>Kick (Spacebar)</button>
+        <button id="resetBtn">Reset Game</button>
+    </div>
+    
+    <p><a href="scratch.html" target="_blank" rel="noopener">← Back to my football page</a></p>
+
+    <script>
+        const football = document.getElementById('football');
+        const message = document.getElementById('message');
+        const distanceDisplay = document.getElementById('distance');
+        const scoreDisplay = document.getElementById('score');
+        const kickBtn = document.getElementById('kickBtn');
+
+        let currentDistance = 20;
+        let longestMake = 0;
+        let isKicking = false;
+        // Starting positions (lower = farther from goalposts at top)
+        const hashPositions = [60, 100, 140, 180]; // Add more if needed
+
+        function setFootballPosition() {
+            const level = Math.min(Math.floor((currentDistance - 20) / 10), hashPositions.length - 1);
+            football.style.bottom = hashPositions[level] + 'px';
+        }
+
+        function resetFootball() {
+            football.style.transition = 'none';
+            setFootballPosition();
+            football.style.left = '50%';
+            setTimeout(() => {
+                football.style.transition = 'all 1.8s cubic-bezier(0.2, 0.8, 0.4, 1)';
+            }, 50);
+        }
+
+        function kick() {
+            if (isKicking) return;
+            isKicking = true;
+            kickBtn.disabled = true;
+            message.textContent = '';
+
+            const accuracy = Math.random() > (currentDistance / 200);
+            const height = accuracy ? 340 + Math.random() * 60 : 240 + Math.random() * 80;
+
+            setTimeout(() => {
+                football.style.bottom = height + 'px';
+                football.style.left = accuracy ? '50%' : (30 + Math.random() * 40) + '%';
+            }, 100);
+
+            setTimeout(() => {
+                if (accuracy && height > 320) {
+                    message.textContent = 'GOOD! 🌟';
+                    message.style.color = '#5E6746';
+                    longestMake = Math.max(longestMake, currentDistance);
+                    scoreDisplay.textContent = `Longest Make: ${longestMake} yards`;
+                    currentDistance += 10;
+                    distanceDisplay.textContent = `Current Distance: ${currentDistance} yards`;
+                    if (currentDistance > 90) message.textContent = 'INSANE KICK! 🎉';
+                    setFootballPosition(); // Move farther back (lower on screen)
+                } else {
+                    message.textContent = 'No good 😢';
+                    message.style.color = '#B97475';
+                }
+
+                resetFootball();
+                isKicking = false;
+                kickBtn.disabled = false;
+            }, 2000);
+        }
+
+        // Spacebar kick - no scroll
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && !isKicking) {
+                e.preventDefault(); // Prevents scrolling
+                kick();
+            }
+        });
+
+        kickBtn.addEventListener('click', kick);
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            currentDistance = 20;
+            longestMake = 0;
+            distanceDisplay.textContent = 'Current Distance: 20 yards';
+            scoreDisplay.textContent = 'Longest Make: 0 yards';
+            message.textContent = '';
+            resetFootball();
+        });
+
+        resetFootball();
+    </script>
+</body>
+</html>
